@@ -2,6 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![DSC v3](https://img.shields.io/badge/DSC-v3.3%2B-purple)](https://github.com/PowerShell/DSC)
+[![CI](https://github.com/ciaranchen/DSC-Scoop/actions/workflows/ci.yml/badge.svg)](https://github.com/ciaranchen/DSC-Scoop/actions/workflows/ci.yml)
+
+[中文](README.zh-CN.md)
 
 DSC-Scoop provides command-based [DSC v3](https://github.com/PowerShell/DSC) resources for declaratively managing [Scoop](https://scoop.sh/) packages and buckets on Windows.
 
