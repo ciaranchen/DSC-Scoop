@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: powershell/setup-powershell@v2
+        with:
+          pwsh-version: '7.4.x'
+      - name: Install DSC v3
+        shell: pwsh
+        run: |
+          winget install --id Microsoft.DSC --exact --source winget --accept-source-agreements --accept-package-agreements
+          $dscPath = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Links\dsc.exe", "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Microsoft.DSC_*\dsc.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty DirectoryName
+          if (-not $dscPath) { throw 'Could not locate dsc.exe after installation.' }
+          Add-Content -Path $env:GITHUB_PATH -Value $dscPath
+      - name: Run basic tests
+        shell: pwsh
+        run: ./test/Invoke-BasicTests.ps1
