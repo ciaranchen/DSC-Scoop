@@ -1,0 +1,40 @@
+$schema: https://raw.githubusercontent.com/PowerShell/DSC/main/schemas/v3/config/document.yaml
+
+# Example: Declarative Scoop configuration with DSC-Scoop.
+#
+# Run:
+#   dsc config test  --file examples/scoop.yaml
+#   dsc config set   --file examples/scoop.yaml
+
+resources:
+  # ---- Packages ----
+  - name: Git
+    type: Scoop/Package
+    properties:
+      name: git
+      ensure: present
+
+  - name: Neovim
+    type: Scoop/Package
+    properties:
+      name: neovim
+      ensure: present
+
+  - name: 7-Zip
+    type: Scoop/Package
+    properties:
+      name: 7zip
+      ensure: present
+
+  # ---- Buckets ----
+  - name: Main bucket
+    type: Scoop/Bucket
+    properties:
+      name: main
+      ensure: present
+
+  - name: Extras bucket
+    type: Scoop/Bucket
+    properties:
+      name: extras
+      ensure: present

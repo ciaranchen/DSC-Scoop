@@ -1,0 +1,92 @@
+{
+  "$schema": "https://raw.githubusercontent.com/PowerShell/DSC/main/schemas/v3.1.0/resource/manifest.json",
+  "type": "Scoop/Package",
+  "version": "0.1.0",
+  "description": "Declaratively manage Scoop packages.",
+  "tags": [
+    "Scoop",
+    "Package",
+    "Windows"
+  ],
+  "get": {
+    "executable": "pwsh",
+    "args": [
+      "-NoLogo",
+      "-NoProfile",
+      "-NonInteractive",
+      "-File",
+      "__INSTALL_PATH__\\src\\ScoopPackage.ps1",
+      "get"
+    ],
+    "input": "stdin"
+  },
+  "set": {
+    "executable": "pwsh",
+    "args": [
+      "-NoLogo",
+      "-NoProfile",
+      "-NonInteractive",
+      "-File",
+      "__INSTALL_PATH__\\src\\ScoopPackage.ps1",
+      "set"
+    ],
+    "input": "stdin"
+  },
+  "test": {
+    "executable": "pwsh",
+    "args": [
+      "-NoLogo",
+      "-NoProfile",
+      "-NonInteractive",
+      "-File",
+      "__INSTALL_PATH__\\src\\ScoopPackage.ps1",
+      "test"
+    ],
+    "input": "stdin"
+  },
+  "schema": {
+    "embedded": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Scoop.Package",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bucket": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ensure": {
+          "type": "string",
+          "enum": [
+            "present",
+            "absent"
+          ],
+          "default": "present"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "user",
+            "global"
+          ],
+          "default": "user"
+        },
+        "hold": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

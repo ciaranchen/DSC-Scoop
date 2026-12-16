@@ -1,0 +1,13 @@
+$schema: https://raw.githubusercontent.com/PowerShell/DSC/main/schemas/v3/config/document.yaml
+resources:
+  - name: Git check
+    type: Scoop/Package
+    properties:
+      name: git
+      ensure: present
+
+  - name: Main bucket
+    type: Scoop/Bucket
+    properties:
+      name: main
+      ensure: present

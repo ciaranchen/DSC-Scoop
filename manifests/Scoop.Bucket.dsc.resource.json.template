@@ -1,0 +1,84 @@
+{
+  "$schema": "https://raw.githubusercontent.com/PowerShell/DSC/main/schemas/v3.1.0/resource/manifest.json",
+  "type": "Scoop/Bucket",
+  "version": "0.1.0",
+  "description": "Declaratively manage Scoop buckets.",
+  "tags": [
+    "Scoop",
+    "Bucket",
+    "Windows"
+  ],
+  "get": {
+    "executable": "pwsh",
+    "args": [
+      "-NoLogo",
+      "-NoProfile",
+      "-NonInteractive",
+      "-File",
+      "__INSTALL_PATH__\\src\\ScoopBucket.ps1",
+      "get"
+    ],
+    "input": "stdin"
+  },
+  "set": {
+    "executable": "pwsh",
+    "args": [
+      "-NoLogo",
+      "-NoProfile",
+      "-NonInteractive",
+      "-File",
+      "__INSTALL_PATH__\\src\\ScoopBucket.ps1",
+      "set"
+    ],
+    "input": "stdin"
+  },
+  "test": {
+    "executable": "pwsh",
+    "args": [
+      "-NoLogo",
+      "-NoProfile",
+      "-NonInteractive",
+      "-File",
+      "__INSTALL_PATH__\\src\\ScoopBucket.ps1",
+      "test"
+    ],
+    "input": "stdin"
+  },
+  "schema": {
+    "embedded": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Scoop.Bucket",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ensure": {
+          "type": "string",
+          "enum": [
+            "present",
+            "absent"
+          ],
+          "default": "present"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{40}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# PowerShell
+*.ps1.xml
+*.ps1.tmp
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# DSC generated
+*.dsc.config.current.yaml
+*.dsc.config.pending.yaml
+
+# Test artifacts
+test/output/
+
+# Generated manifests (run scripts/install.ps1 after clone)
+/*.dsc.resource.json
