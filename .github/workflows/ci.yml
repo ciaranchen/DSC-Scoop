@@ -12,9 +12,6 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: powershell/setup-powershell@v2
-        with:
-          pwsh-version: '7.4.x'
       - name: Install DSC v3
         shell: pwsh
         run: |
