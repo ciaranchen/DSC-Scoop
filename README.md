@@ -31,7 +31,7 @@ With DSC-Scoop you can describe the Scoop state you want in a YAML configuration
 ### 1. Clone and install
 
 ```powershell
-git clone https://github.com/<your-org>/DSC-Scoop.git
+git clone https://github.com/ciaranchen/DSC-Scoop.git
 cd DSC-Scoop
 .\scripts\install.ps1
 ```
