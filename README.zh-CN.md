@@ -15,6 +15,7 @@ DSC-Scoop 为 [DSC v3](https://github.com/PowerShell/DSC) 提供命令式资源�
 | --- | --- |
 | `Scoop/Package` | 查看、安装、卸载、切换 Scoop 软件包版本。可追踪当前版本、用户/全局作用域、所属源和锁定状态。 |
 | `Scoop/Bucket` | 查看、添加、删除 Scoop 软件源。可配置自定义 Git 仓库地址。 |
+| `Scoop/Config` | 查看、设置和移除 Scoop 自定义配置项。 |
 
 - 除 Scoop 本身外零外部依赖。
 - DSC 原生支持，兼容所有 DSC v3 工具链。
@@ -109,6 +110,13 @@ resources:
     properties:
       name: extras
       ensure: present
+
+  - name: Aria2 集成
+    type: Scoop/Config
+    properties:
+      name: aria2-enabled
+      ensure: present
+      value: "True"
 ```
 
 然后：
@@ -146,6 +154,14 @@ dsc config set --file .\scoop.yaml
 | `branch`   | string                | —         | Git 分支；需配合 `source` 使用。 |
 | `revision` | string                | —         | 预留字段，用于将来的 commit 锁定。 |
 
+### `Scoop/Config`
+
+| 属性     | 类型                  | 默认值    | 说明 |
+| -------- | --------------------- | --------- | ---- |
+| `name`   | string                | 必填      | Scoop 配置项名称。 |
+| `ensure` | `present` \| `absent` | `present` | `present` 设置或校验值；`absent` 移除自定义值并恢复 Scoop 默认行为。 |
+| `value`  | string                | —         | `ensure: present` 时必填，作为字符串处理。 |
+
 ## 工作原理
 
 DSC-Scoop 是**命令式 DSC v3 资源**——本质上是纯 PowerShell 脚本，DSC 通过标准输入输出 JSON 协议与之通信：
@@ -162,7 +178,7 @@ DSC-Scoop 是**命令式 DSC v3 资源**——本质上是纯 PowerShell 脚本�
 - **依赖 Scoop CLI：** 状态查询使用 `scoop export` 的 JSON 输出。行为基于当前 Scoop CLI 版本测试，老版本可能需要调整。
 - **不会自动添加 bucket：** `bucket` 属性仅做状态校验，不会在安装前自动添加。请单独声明 Bucket 资源。
 - **不支持 revision 锁定：** 暂不支持将 Bucket 固定在特定 commit，计划后续版本实现。
-- **暂未覆盖 config/alias/cache：** 这些资源类型计划在后续阶段加入。
+- **暂未覆盖 alias/cache：** 这些资源类型计划在后续阶段加入。
 - **执行耗时：** 每次资源调用都会启动独立的 `pwsh` 和 `scoop` 进程，因此每次配置测试大约需要 5 秒（每个资源）。将相关资源合并到同一个配置文件中可以减少总轮次。
 - **执行顺序：** DSC 不保证资源间的执行顺序。如果软件包依赖某个 bucket，请先单独声明 bucket 资源，或分多次执行 `dsc config set`。
 
@@ -175,7 +191,8 @@ DSC-Scoop/
 ├── manifests/               # 资源清单模板（含 __INSTALL_PATH__ 占位符）
 ├── src/                     # PowerShell 资源实现
 │   ├── ScoopPackage.ps1
-│   └── ScoopBucket.ps1
+│   ├── ScoopBucket.ps1
+│   └── ScoopConfig.ps1
 ├── scripts/
 │   └── install.ps1          # 安装/路径配置脚本
 ├── examples/
@@ -191,6 +208,7 @@ DSC-Scoop/
 ```powershell
 '{"name":"git"}' | pwsh -NoProfile -File .\src\ScoopPackage.ps1 get
 '{"name":"extras"}' | pwsh -NoProfile -File .\src\ScoopBucket.ps1 get
+'{"name":"aria2-enabled"}' | pwsh -NoProfile -File .\src\ScoopConfig.ps1 get
 ```
 
 三种操作：`get`、`test`、`set`。每个操作从 stdin 读取资源属性，将 JSON 写入 stdout。

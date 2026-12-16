@@ -38,3 +38,11 @@ resources:
     properties:
       name: extras
       ensure: present
+
+  # ---- Scoop configuration ----
+  - name: Aria2 integration
+    type: Scoop/Config
+    properties:
+      name: aria2-enabled
+      ensure: present
+      value: "True"

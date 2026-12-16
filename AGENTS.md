@@ -21,6 +21,7 @@
 # Single resource (no DSC config needed):
 '{"name":"git"}' | pwsh -NoProfile -File src/ScoopPackage.ps1 get
 '{"name":"main"}' | pwsh -NoProfile -File src/ScoopBucket.ps1 get
+'{"name":"aria2-enabled"}' | pwsh -NoProfile -File src/ScoopConfig.ps1 get
 
 # With DSC (after install.ps1 + DSC_RESOURCE_PATH set):
 dsc resource get --resource Scoop/Package --input '{"name":"git"}'
@@ -34,6 +35,6 @@ dsc config test --file test/dsc-test.yaml
 ## Code conventions
 
 - `Write-JsonOutput` is the only stdout path. Never use `Write-Host` or `Write-Output` in resource scripts.
-- `Invoke-Scoop` captures stderr via `2>&1` so DSC never sees Scoop's progress text on stdout.
+- `Invoke-Scoop` captures Scoop output streams so DSC never sees Scoop's progress text on stdout.
 - `Get-PackageState` for absent packages returns only `{name, ensure}` — no null fields; DSC schema validation rejects `null` for `"type": "string"` properties.
 - Error messages go through `throw` (caught by the outer `try/catch` which writes a JSON error to stdout).

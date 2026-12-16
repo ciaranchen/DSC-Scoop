@@ -13,6 +13,7 @@ With DSC-Scoop you can describe the Scoop state you want in a YAML configuration
 | --- | --- |
 | `Scoop/Package` | Inspect, install, uninstall, and version-switch Scoop packages. Track active version, user/global scope, source bucket, and hold state. |
 | `Scoop/Bucket` | Inspect, add, and remove Scoop buckets. Configure custom source URLs. |
+| `Scoop/Config` | Inspect, set, and remove custom Scoop configuration keys. |
 
 - Zero external dependencies beyond Scoop itself.
 - DSC-native: works with any DSC v3 tooling.
@@ -107,6 +108,13 @@ resources:
     properties:
       name: extras
       ensure: present
+
+  - name: Aria2 integration
+    type: Scoop/Config
+    properties:
+      name: aria2-enabled
+      ensure: present
+      value: "True"
 ```
 
 Then:
@@ -144,6 +152,14 @@ More examples are in the [`examples/`](examples/) directory.
 | `branch`   | string                | —         | Git branch; requires `source`. |
 | `revision` | string                | —         | Reserved for future commit pinning. |
 
+### `Scoop/Config`
+
+| Property | Type                  | Default   | Description |
+| -------- | --------------------- | --------- | ----------- |
+| `name`   | string                | required  | Scoop configuration key. |
+| `ensure` | `present` \| `absent` | `present` | `present` sets or checks a value; `absent` removes the custom value and restores Scoop's default behavior. |
+| `value`  | string                | —         | Required when `ensure: present`; interpreted as a string. |
+
 ## How It Works
 
 DSC-Scoop resources are **command-based DSC v3 resources** — plain PowerShell scripts invoked by DSC over stdio JSON protocol:
@@ -160,7 +176,7 @@ No DSC modules, no third-party dependencies — just PowerShell and Scoop.
 - **Scoop CLI dependency:** State inspection uses `scoop export` JSON output. Behavior is tested against current Scoop CLI and may need adjustment for older versions.
 - **No bucket auto-add:** Package `bucket` is a state assertion only. Declare bucket resources separately.
 - **No revision pinning:** Bucket revision locking is reserved for a future release.
-- **No config/alias/cache resources:** These are planned for a later phase.
+- **No alias/cache resources:** These are planned for a later phase.
 - **Execution time:** Each resource call launches `pwsh` and `scoop` separately, so config tests take ~5 seconds per resource. Group related resources to minimize overhead.
 - **Ordering:** DSC does not guarantee execution order. If a package requires a bucket, add the bucket first or run `dsc config set` multiple times.
 
@@ -173,7 +189,8 @@ DSC-Scoop/
 ├── manifests/               # Manifest templates (with __INSTALL_PATH__)
 ├── src/                     # PowerShell resource implementations
 │   ├── ScoopPackage.ps1
-│   └── ScoopBucket.ps1
+│   ├── ScoopBucket.ps1
+│   └── ScoopConfig.ps1
 ├── scripts/
 │   └── install.ps1          # Install / path setup
 ├── examples/
@@ -189,6 +206,7 @@ Run a resource script directly with JSON on stdin:
 ```powershell
 '{"name":"git"}' | pwsh -NoProfile -File .\src\ScoopPackage.ps1 get
 '{"name":"extras"}' | pwsh -NoProfile -File .\src\ScoopBucket.ps1 get
+'{"name":"aria2-enabled"}' | pwsh -NoProfile -File .\src\ScoopConfig.ps1 get
 ```
 
 The three operations are `get`, `test`, and `set`. Each expects resource properties on stdin and writes JSON to stdout.
