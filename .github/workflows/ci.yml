@@ -15,10 +15,13 @@ jobs:
       - name: Install DSC v3
         shell: pwsh
         run: |
-          winget install --id Microsoft.DSC --exact --source winget --accept-source-agreements --accept-package-agreements
-          $dscPath = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Links\dsc.exe", "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Microsoft.DSC_*\dsc.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty DirectoryName
-          if (-not $dscPath) { throw 'Could not locate dsc.exe after installation.' }
-          Add-Content -Path $env:GITHUB_PATH -Value $dscPath
+          $archive = Join-Path $env:RUNNER_TEMP 'dsc.zip'
+          $installPath = Join-Path $env:RUNNER_TEMP 'dsc'
+          Invoke-WebRequest 'https://github.com/PowerShell/DSC/releases/download/v3.3.0/DSC-3.3.0-x86_64-pc-windows-msvc.zip' -OutFile $archive
+          Expand-Archive $archive -DestinationPath $installPath
+          $dscExe = Get-ChildItem $installPath -Filter dsc.exe -Recurse | Select-Object -First 1
+          if (-not $dscExe) { throw 'Could not locate dsc.exe in the DSC release archive.' }
+          Add-Content -Path $env:GITHUB_PATH -Value $dscExe.DirectoryName
       - name: Run basic tests
         shell: pwsh
         run: ./test/Invoke-BasicTests.ps1
